@@ -1,0 +1,36 @@
+import { desc, eq } from 'drizzle-orm';
+import type { DbContext } from '../../db/context';
+import { type New{{pascalCase name}}, {{camelCase plural}} } from './{{kebabCase name}}.table';
+
+export function create{{pascalCase name}}Repository(ctx: DbContext) {
+  return {
+    async list(page: number, pageSize: number) {
+      const items = await ctx.db
+        .select()
+        .from({{camelCase plural}})
+        .orderBy(desc({{camelCase plural}}.createdAt))
+        .limit(pageSize)
+        .offset((page - 1) * pageSize);
+      return { items, total: await ctx.db.$count({{camelCase plural}}) };
+    },
+    async findById(id: string) {
+      const [row] = await ctx.db.select().from({{camelCase plural}}).where(eq({{camelCase plural}}.id, id));
+      return row;
+    },
+    async create(values: New{{pascalCase name}}) {
+      const [row] = await ctx.db.insert({{camelCase plural}}).values(values).returning();
+      if (!row) throw new Error('Insert returned no row');
+      return row;
+    },
+    async update(id: string, values: Partial<New{{pascalCase name}}>) {
+      const [row] = await ctx.db.update({{camelCase plural}}).set(values).where(eq({{camelCase plural}}.id, id)).returning();
+      return row;
+    },
+    async remove(id: string) {
+      const rows = await ctx.db.delete({{camelCase plural}}).where(eq({{camelCase plural}}.id, id)).returning({ id: {{camelCase plural}}.id });
+      return rows.length > 0;
+    },
+  };
+}
+
+export type {{pascalCase name}}Repository = ReturnType<typeof create{{pascalCase name}}Repository>;

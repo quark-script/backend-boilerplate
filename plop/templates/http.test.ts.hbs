@@ -1,0 +1,30 @@
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { asUser, createTestApp, fakeAuth } from '../../../tests/helpers';
+
+describe('{{kebabCase plural}} API', () => {
+  let ctx: Awaited<ReturnType<typeof createTestApp>>;
+  beforeAll(async () => {
+    ctx = await createTestApp({ authService: fakeAuth });
+  });
+  afterAll(() => ctx?.container.stop());
+
+  it('creates, reads, updates and deletes', async () => {
+    const created = await request(ctx.app)
+      .post('/api/v1/{{kebabCase plural}}')
+      .set(asUser('alice'))
+      .send({ name: 'First' })
+      .expect(201);
+    const url = `/api/v1/{{kebabCase plural}}/${created.body.data.id}`;
+
+    await request(ctx.app).get(url).set(asUser('alice')).expect(200);
+    const updated = await request(ctx.app).patch(url).set(asUser('alice')).send({ name: 'Renamed' }).expect(200);
+    expect(updated.body.data.name).toBe('Renamed');
+    await request(ctx.app).delete(url).set(asUser('alice')).expect(204);
+    await request(ctx.app).get(url).set(asUser('alice')).expect(404);
+  });
+
+  it('requires authentication', async () => {
+    await request(ctx.app).get('/api/v1/{{kebabCase plural}}').expect(401);
+  });
+});

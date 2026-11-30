@@ -1,0 +1,74 @@
+import {
+  type AppModule,
+  defineEndpoint,
+  envelope,
+  idParams,
+  paginated,
+  paginationQuery,
+} from '../../core/http';
+import type { Logger } from '../../core/ports';
+import type { DbContext } from '../../db/context';
+import { create{{pascalCase name}}Repository } from './{{kebabCase name}}.repository';
+import { create{{pascalCase name}}Body, {{camelCase name}}Schema, update{{pascalCase name}}Body } from './{{kebabCase name}}.schema';
+import { create{{pascalCase name}}Service } from './{{kebabCase name}}.service';
+
+export function {{camelCase plural}}Module(deps: { db: DbContext; logger: Logger }): AppModule {
+  const service = create{{pascalCase name}}Service({
+    repo: create{{pascalCase name}}Repository(deps.db),
+    logger: deps.logger.child({ module: '{{kebabCase plural}}' }),
+  });
+
+  return {
+    name: '{{kebabCase plural}}',
+    endpoints: [
+      defineEndpoint({
+        method: 'get',
+        path: '/{{kebabCase plural}}',
+        summary: 'List {{lowerCase plural}}',
+        auth: true,
+        request: { query: paginationQuery },
+        response: { schema: paginated({{camelCase name}}Schema) },
+        handler: ({ query }) => service.list(query.page, query.pageSize),
+      }),
+      defineEndpoint({
+        method: 'get',
+        path: '/{{kebabCase plural}}/:id',
+        summary: 'Get a {{lowerCase name}}',
+        auth: true,
+        request: { params: idParams },
+        response: { schema: envelope({{camelCase name}}Schema) },
+        handler: async ({ params }) => ({ data: await service.get(params.id) }),
+      }),
+      defineEndpoint({
+        method: 'post',
+        path: '/{{kebabCase plural}}',
+        summary: 'Create a {{lowerCase name}}',
+        auth: true,
+        request: { body: create{{pascalCase name}}Body },
+        response: { status: 201, schema: envelope({{camelCase name}}Schema) },
+        handler: async ({ body }) => ({ data: await service.create(body) }),
+      }),
+      defineEndpoint({
+        method: 'patch',
+        path: '/{{kebabCase plural}}/:id',
+        summary: 'Update a {{lowerCase name}}',
+        auth: true,
+        request: { params: idParams, body: update{{pascalCase name}}Body },
+        response: { schema: envelope({{camelCase name}}Schema) },
+        handler: async ({ params, body }) => ({ data: await service.update(params.id, body) }),
+      }),
+      defineEndpoint({
+        method: 'delete',
+        path: '/{{kebabCase plural}}/:id',
+        summary: 'Delete a {{lowerCase name}}',
+        auth: true,
+        request: { params: idParams },
+        response: { description: 'Deleted' },
+        handler: async ({ params }) => {
+          await service.remove(params.id);
+          return undefined;
+        },
+      }),
+    ],
+  };
+}

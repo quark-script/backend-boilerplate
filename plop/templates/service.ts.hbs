@@ -1,0 +1,34 @@
+import { NotFoundError } from '../../core/errors';
+import { toPageMeta } from '../../core/http';
+import type { Logger } from '../../core/ports';
+import type { {{pascalCase name}}Repository } from './{{kebabCase name}}.repository';
+import type { New{{pascalCase name}} } from './{{kebabCase name}}.table';
+
+export function create{{pascalCase name}}Service({ repo, logger }: { repo: {{pascalCase name}}Repository; logger: Logger }) {
+  const get = async (id: string) => {
+    const row = await repo.findById(id);
+    if (!row) throw new NotFoundError('{{sentenceCase name}}');
+    return row;
+  };
+
+  return {
+    async list(page: number, pageSize: number) {
+      const { items, total } = await repo.list(page, pageSize);
+      return { data: items, meta: toPageMeta(page, pageSize, total) };
+    },
+    get,
+    async create(input: Pick<New{{pascalCase name}}, 'name'>) {
+      const row = await repo.create(input);
+      logger.info('{{sentenceCase name}} created', { id: row.id });
+      return row;
+    },
+    async update(id: string, input: Partial<Pick<New{{pascalCase name}}, 'name'>>) {
+      const row = await repo.update(id, input);
+      if (!row) throw new NotFoundError('{{sentenceCase name}}');
+      return row;
+    },
+    async remove(id: string) {
+      if (!(await repo.remove(id))) throw new NotFoundError('{{sentenceCase name}}');
+    },
+  };
+}

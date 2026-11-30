@@ -1,0 +1,14 @@
+import { pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+
+export const {{camelCase plural}} = pgTable('{{snakeCase plural}}', {
+  id: uuid().primaryKey().defaultRandom(),
+  name: text().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp({ withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
+export type {{pascalCase name}} = typeof {{camelCase plural}}.$inferSelect;
+export type New{{pascalCase name}} = typeof {{camelCase plural}}.$inferInsert;

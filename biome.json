@@ -1,0 +1,125 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": ["**", "!**/migrations", "!plop/templates"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "always"
+    }
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        "useImportType": "error",
+        "useNodejsImportProtocol": "error"
+      }
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/modules/**", "!src/modules/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "express",
+                      "pg",
+                      "pg-boss",
+                      "pino",
+                      "pino-*",
+                      "better-auth",
+                      "better-auth/*",
+                      "@better-auth/*",
+                      "@aws-sdk/*",
+                      "resend",
+                      "@sentry/*",
+                      "argon2",
+                      "@scalar/*",
+                      "react",
+                      "react-email",
+                      "helmet",
+                      "cors",
+                      "express-rate-limit",
+                      "**/infra/**"
+                    ],
+                    "message": "Business code depends on ports in src/core, not on libraries or infra. Add an adapter in src/infra and inject it."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/core/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "express",
+                      "pg",
+                      "pg-boss",
+                      "pino",
+                      "pino-*",
+                      "better-auth",
+                      "better-auth/*",
+                      "@better-auth/*",
+                      "@aws-sdk/*",
+                      "resend",
+                      "@sentry/*",
+                      "argon2",
+                      "@scalar/*",
+                      "react",
+                      "react-email",
+                      "helmet",
+                      "cors",
+                      "express-rate-limit",
+                      "drizzle-orm",
+                      "drizzle-orm/*",
+                      "drizzle-zod",
+                      "**/db/**",
+                      "**/modules/**",
+                      "**/infra/**"
+                    ],
+                    "message": "src/core is framework-free: only zod and node built-ins."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
